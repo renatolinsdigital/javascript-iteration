@@ -2,7 +2,7 @@
 
 *Essential notes by Renato Lins*
 
-![Repository Banner](./banner/banner.png)
+![Repository Banner](./banner/repo_banner.png)
 
 Iteration means repeating work: visiting every product in a cart, every line of a file, or every page of an API. Almost every program does it, and JavaScript offers many ways to write it: loops, array methods, iterators, generators, and async loops. The syntax is the easy part. The hard part is choosing the right tool and noticing when a harmless-looking loop does far more work than it should. This guide covers both.
 
