@@ -1,16 +1,30 @@
-const numbers = [1, 2, 3, 4, 5, 6];
+const numbers = [5, 12, 8, 130, 44];
 
-console.log("forEach:", numbers.map(String).join(", "));
-numbers.forEach((number, position) => {
-  console.log(position, number);
-});
+// Transforming
+console.log("map:", numbers.map((n) => n * 2));
+console.log("flat:", [[1, 2], [3], []].flat());
+console.log("flatMap:", ["hello world", "good night"].flatMap((s) => s.split(" ")));
 
-const doubled = numbers.map((number) => number * 2);
-const even = numbers.filter((number) => number % 2 === 0);
-const sum = numbers.reduce((total, number) => total + number, 0);
+// Searching and testing
+console.log("filter:", numbers.filter((n) => n > 10));
+console.log("find:", numbers.find((n) => n > 10));
+console.log("findLast:", numbers.findLast((n) => n > 10));
+console.log("findIndex:", numbers.findIndex((n) => n > 10));
+console.log("includes:", numbers.includes(8));
+console.log("some:", numbers.some((n) => n > 100));
+console.log("every:", numbers.every((n) => n > 0));
 
-console.log({ doubled, even, sum });
-console.log("some even:", numbers.some((number) => number % 2 === 0));
-console.log("every positive:", numbers.every((number) => number > 0));
-console.log("first greater than 4:", numbers.find((number) => number > 4));
-console.log("index greater than 4:", numbers.findIndex((number) => number > 4));
+// Combining
+console.log("reduce (sum):", numbers.reduce((total, n) => total + n, 0));
+
+const votes = ["yes", "no", "yes", "yes"];
+const count = votes.reduce((result, vote) => {
+  result[vote] = (result[vote] ?? 0) + 1;
+  return result;
+}, {});
+console.log("reduce (count):", count);
+
+// Sorting: the default order compares values as text
+console.log("toSorted():", numbers.toSorted());
+console.log("toSorted((a, b) => a - b):", numbers.toSorted((a, b) => a - b));
+console.log("original is unchanged:", numbers);

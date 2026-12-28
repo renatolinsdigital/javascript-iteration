@@ -2,12 +2,12 @@
   "name": "javascript-iteration",
   "version": "1.0.0",
   "private": true,
-  "description": "A progressive JavaScript guide to loops, iterables, generators, and array methods.",
+  "description": "A practical JavaScript guide to loops, array methods, iterators, generators, async iteration, and loop efficiency.",
   "type": "module",
   "scripts": {
     "test": "node --test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

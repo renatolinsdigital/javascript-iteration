@@ -1,22 +1,22 @@
-const people = [
-  { name: "Ana", age: 17, active: true },
-  { name: "Leo", age: 21, active: false },
-  { name: "Mia", age: 30, active: true },
+const orders = [
+  { id: 1, customer: "Ana", total: 120, status: "paid" },
+  { id: 2, customer: "Leo", total: 35, status: "pending" },
+  { id: 3, customer: "Mia", total: 80, status: "paid" },
+  { id: 4, customer: "Ana", total: 60, status: "paid" },
 ];
 
-const activeAdultNames = people
-  .filter((person) => person.active)
-  .filter((person) => person.age >= 18)
-  .map((person) => person.name)
-  .sort();
+const biggestPaid = orders
+  .filter((order) => order.status === "paid")
+  .toSorted((a, b) => b.total - a.total)
+  .slice(0, 2)
+  .map((order) => `${order.customer}: $${order.total}`);
+console.log({ biggestPaid });
 
-console.log({ activeAdultNames });
+const byStatus = Object.groupBy(orders, (order) => order.status);
+console.log("paid:", byStatus.paid.length, "pending:", byStatus.pending.length);
 
-const prices = [12, 25, 8, 40];
-const totals = prices.reduce((result, price) => {
-  const category = price >= 20 ? "large" : "small";
-  result[category] += price;
-  return result;
-}, { small: 0, large: 0 });
-
-console.log({ totals });
+const totalByCustomer = {};
+for (const { customer, total } of orders) {
+  totalByCustomer[customer] = (totalByCustomer[customer] ?? 0) + total;
+}
+console.log({ totalByCustomer });
