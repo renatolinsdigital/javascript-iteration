@@ -1,0 +1,13 @@
+{
+  "name": "javascript-iteration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A progressive JavaScript guide to loops, iterables, generators, and array methods.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
