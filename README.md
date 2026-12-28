@@ -2,10 +2,9 @@
 
 *Essential notes by Renato Lins*
 
-Iteration means repeating work: visiting every product in a cart, every line of a file, or every page of an API. Almost every program does it, and JavaScript offers many ways to write it: loops, array methods, iterators, generators, and async loops. The syntax is the easy part. The hard part is choosing the right tool and noticing when a harmless-looking loop does far more work than it should. This guide covers both.
+![Repository Banner](./banner/banner.png)
 
-> [!NOTE]
-> **How to read this guide:** the sections build on each other, so reading them in order works best. Every snippet runs on its own in Node.js 22 or newer, and in current browsers. Programming in Python too? See the [Python version of this guide](https://github.com/renatolinsdigital/python-iteration).
+Iteration means repeating work: visiting every product in a cart, every line of a file, or every page of an API. Almost every program does it, and JavaScript offers many ways to write it: loops, array methods, iterators, generators, and async loops. The syntax is the easy part. The hard part is choosing the right tool and noticing when a harmless-looking loop does far more work than it should. This guide covers both.
 
 ## Table of Contents
 
