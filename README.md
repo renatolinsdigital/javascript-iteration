@@ -77,10 +77,11 @@ So the first question before looping is what kind of value you have:
 ```mermaid
 ---
 config:
+  layout: dagre
   flowchart:
     wrappingWidth: 1000
 ---
-flowchart TD
+flowchart LR
     accTitle: How to loop over each kind of value
     accDescr: Arrays work with loops and array methods. Other iterables work with for...of and spread. Plain objects need Object.entries first. Array-likes need Array.from first.
     A{"What do<br/>you have?"} --> B["Array"]
@@ -647,7 +648,7 @@ config:
   flowchart:
     wrappingWidth: 1000
 ---
-flowchart LR
+flowchart TD
     accTitle: The accumulator in reduce
     accDescr: The accumulator starts at 0. Adding 10 gives 10, adding 25 gives 35, and adding 5 gives the final result, 40.
     A["Start<br/>0"] -->|"+ 10"| B["10"]
@@ -807,7 +808,7 @@ config:
   flowchart:
     wrappingWidth: 1000
 ---
-flowchart LR
+flowchart TD
     accTitle: Orders moving through a pipeline
     accDescr: Four orders are filtered to three paid ones, sorted by total, cut to the first two, and turned into text.
     A["4 orders"] -->|"filter"| B["3 paid<br/>120, 80, 60"]
