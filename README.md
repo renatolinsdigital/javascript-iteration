@@ -37,13 +37,14 @@ Iteration means repeating work: visiting every product in a cart, every line of 
 
 17. [Efficiency in Loops](#17-efficiency-in-loops)
 18. [Common Mistakes](#18-common-mistakes)
-19. [Choosing the Right Tool](#19-choosing-the-right-tool)
+19. ["Strange" Things in Loops](#19-strange-things-in-loops)
+20. [Choosing the Right Tool](#20-choosing-the-right-tool)
 
 **Wrapping Up**
 
-20. [Exercises and Answers](#20-exercises-and-answers)
-21. [Running the Examples](#21-running-the-examples)
-22. [Conclusion](#22-conclusion)
+21. [Exercises and Answers](#21-exercises-and-answers)
+22. [Running the Examples](#22-running-the-examples)
+23. [Conclusion](#23-conclusion)
 
 ---
 
@@ -1417,7 +1418,214 @@ console.log(clean); // Output: [1, 3]
 
 ---
 
-## 19. Choosing the Right Tool
+## 19. "Strange" Things in Loops
+
+Some loops give results that look like bugs in JavaScript. They aren't: each one follows a simple rule, and once you know the rule, the result is what you'd expect.
+
+### The loop that only remembers the end
+
+This is a famous interview question. What does it print?
+
+```javascript
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// Output: 3, 3, 3
+```
+
+**Why it makes sense:** a function can use the variables around it, even if it runs much later. This is called a **closure**, and it keeps the *variable*, not a copy of its value. `var`, the old way to declare variables, creates a single `i` for the whole loop. The three callbacks run after the loop has ended, so they all read the same `i`, which is now `3`.
+
+The timer only delays the callbacks. The result is the same without it:
+
+```javascript
+const callbacks = [];
+
+for (var i = 0; i < 3; i++) {
+  callbacks.push(() => i);
+}
+
+console.log(callbacks.map((callback) => callback())); // Output: [3, 3, 3]
+```
+
+With `let`, each round gets **its own** `i`, so each callback remembers a different one:
+
+```javascript
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// Output: 0, 1, 2
+```
+
+```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    wrappingWidth: 1000
+    nodeSpacing: 40
+---
+flowchart TD
+    accTitle: What each callback remembers with var and with let
+    accDescr: With var, the three callbacks point to one shared variable, which is 3 when they run. With let, each callback points to its own variable, with the values 0, 1, and 2.
+    subgraph VAR["var: one i for all"]
+        direction LR
+        V1["Callback 1"] --> V(["i = 3"])
+        V2["Callback 2"] --> V
+        V3["Callback 3"] --> V
+    end
+    subgraph LET["let: one i per round"]
+        direction LR
+        L1["Callback 1"] --> I1(["i = 0"])
+        L2["Callback 2"] --> I2(["i = 1"])
+        L3["Callback 3"] --> I3(["i = 2"])
+    end
+    VAR ~~~ LET
+    classDef key fill:#ffe3d3,stroke:#e8590c,color:#2b1206
+    class V,I1,I2,I3 key
+```
+
+> [!NOTE]
+> The new variable per round comes from `let` being **in the loop header**. If you write `let i = 0` before a `while` loop, there's only one `i` again, and the callbacks share it.
+
+### A delay of `0` still waits
+
+```javascript
+for (let i = 1; i <= 2; i++) {
+  setTimeout(() => console.log(`timer ${i}`), 0);
+  Promise.resolve().then(() => console.log(`promise ${i}`));
+  console.log(`loop ${i}`);
+}
+// Output: loop 1, loop 2, promise 1, promise 2, timer 1, timer 2
+```
+
+**Why it makes sense:** JavaScript runs one piece of code at a time, and never interrupts it. Callbacks wait in line until the current code finishes. Then the promise callbacks run, and after them the timers. The system that manages these lines is called the **event loop**. So `setTimeout(fn, 0)` means "as soon as you're free", not "now".
+
+It's also why a slow loop freezes a web page: clicks and screen updates are waiting in line too.
+
+### `const` works in `for...of`, but not in `for`
+
+```javascript
+for (const letter of ["a", "b"]) {
+  console.log(letter);
+}
+// Output: a, b
+
+try {
+  for (const i = 0; i < 2; i++) {
+    console.log(i);
+  }
+} catch (error) {
+  console.log(error.message);
+}
+// Output:
+// 0
+// Assignment to constant variable.
+```
+
+**Why it makes sense:** `for...of` creates a new variable in every round, so nothing is reassigned. In a classic `for`, `i++` gives a new value to `i`, and a constant doesn't allow that. The first round still works because `i++` only runs after it.
+
+### The list that grows while you loop
+
+```javascript
+const numbers = [1, 2, 3];
+numbers.forEach((number) => numbers.push(number * 10));
+console.log(numbers); // Output: [1, 2, 3, 10, 20, 30]
+
+const others = [1, 2, 3];
+for (const number of others) {
+  if (others.length === 8) break; // Without this, the loop never ends
+  others.push(number * 10);
+}
+console.log(others); // Output: [1, 2, 3, 10, 20, 30, 100, 200]
+```
+
+**Why it makes sense:** `forEach` checks the length once, before it starts, so it ignores the new items. `for...of` asks "is there another item?" in every round, and here the answer is always yes.
+
+### Arrays with holes
+
+```javascript
+const letters = ["a", , "c"]; // Nothing at index 1
+
+letters.forEach((letter) => console.log(letter));
+// Output: a, c
+
+for (const letter of letters) {
+  console.log(letter);
+}
+// Output: a, undefined, c
+```
+
+**Why it makes sense:** a hole isn't an item with the value `undefined`. It's an index that **doesn't exist**. `forEach`, `map`, and `filter` only visit the indexes that exist. `for...of` counts from `0` to the end, and reading a missing index gives `undefined`.
+
+This explains another surprise. `new Array(3)` has a length of 3 but no items, so `map` has nothing to visit:
+
+```javascript
+console.log(new Array(3).map(() => 0));           // Output: [ <3 empty items> ]
+console.log(Array.from({ length: 3 }, () => 0));  // Output: [0, 0, 0]
+```
+
+### Ten steps of `0.1` don't reach `1`
+
+```javascript
+let rounds = 0;
+for (let x = 0; x < 1; x += 0.1) {
+  rounds++;
+}
+console.log(rounds); // Output: 11
+```
+
+**Why it makes sense:** computers store numbers in binary, where `0.1` has endless digits, just like 1/3 in decimal. The stored value is rounded, and the small errors add up. After ten steps, `x` is `0.9999999999999999`, still less than 1, so there's one more round. With the condition `x !== 1`, the loop would never end.
+
+Count with whole numbers, and calculate the decimal inside the loop:
+
+```javascript
+const steps = [];
+for (let i = 0; i < 10; i++) {
+  steps.push(i / 10);
+}
+console.log(steps); // Output: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+```
+
+### `break` finishes a generator
+
+```javascript
+function* numbers() {
+  yield 1;
+  yield 2;
+  yield 3;
+}
+
+const generator = numbers();
+for (const number of generator) {
+  console.log(number);
+  break;
+}
+// Output: 1
+
+console.log([...generator]); // Output: []
+```
+
+**Why it makes sense:** the generator could be holding something open, such as a file. When you leave a `for...of` loop early, JavaScript tells the generator to finish, so it can clean up. After that, the values `2` and `3` are gone. If you want to stop and continue later, call `generator.next()` yourself.
+
+### The rules behind the surprises
+
+| What looks strange | The rule that explains it |
+|---|---|
+| `3, 3, 3` instead of `0, 1, 2` | A closure keeps the variable, not its value |
+| A delay of `0` still waits | The current code always finishes first |
+| `const` fails in a classic `for` | `i++` gives the variable a new value |
+| A `for...of` loop that never ends | It looks for another item in every round |
+| `map` skips items | A hole is a missing index, not `undefined` |
+| 11 rounds instead of 10 | Most decimals are stored rounded |
+| A generator is empty after `break` | Leaving the loop early finishes it |
+| `index + 1` gives `"01"` in `for...in` | Object keys are text ([Section 6](#6-looping-over-objects)) |
+| `["1", "2", "3"].map(parseInt)` gives `NaN` | Callbacks also receive the index ([Section 7](#7-how-array-methods-work)) |
+
+To see all of this in action, run [examples/08-strange-loops.js](examples/08-strange-loops.js).
+
+---
+
+## 20. Choosing the Right Tool
 
 Start from the result you want:
 
@@ -1462,7 +1670,7 @@ And these are the options side by side:
 
 ---
 
-## 20. Exercises and Answers
+## 21. Exercises and Answers
 
 Try each one before opening the answers.
 
@@ -1574,7 +1782,7 @@ console.log(users);
 
 ---
 
-## 21. Running the Examples
+## 22. Running the Examples
 
 The [examples](examples) folder has longer versions of the snippets in this guide. You need Node.js 22 or newer, and there's nothing to install:
 
@@ -1586,11 +1794,12 @@ node examples/04-iterators-generators.js
 node examples/05-pipelines.js
 node examples/06-async-iteration.js
 node examples/07-loop-efficiency.js
+node examples/08-strange-loops.js
 npm test
 ```
 
 ---
 
-## 22. Conclusion
+## 23. Conclusion
 
 You don't need to memorize every method. Use `for...of` as your default loop, and reach for `map`, `filter`, `find`, and `reduce` when they describe the result better than a loop does. Bring in generators when the data is big or endless, and `for await...of` when it arrives over time. When something is slow, look for a loop hidden inside another loop before worrying about the syntax. The best way to make these ideas stick is to run the examples, change them, and see what happens.
